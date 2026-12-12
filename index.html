@@ -2,7 +2,7 @@
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Embarques Semanais – Super Safra</title>
 
   <!-- FAVICON embutido em base64 -->
@@ -728,14 +728,213 @@
 
     /* ── RESPONSIVO ── */
     @media (max-width: 1400px) { .insights { grid-template-columns: repeat(3, minmax(0, 230px)); } }
+    /* ── Blocos de apoio (equivalem ao que antes era inline; desktop idêntico) ── */
+    .seletor-wrap  { position: relative; }
+    .toolbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    /* ══════════════════════════════════════════════════════════
+       TABLET (701–1024px): evita que o cabeçalho estoure a largura
+       ══════════════════════════════════════════════════════════ */
+    @media (min-width: 701px) and (max-width: 1024px) {
+      .header { height: auto; min-height: 80px; flex-wrap: wrap; padding: 12px 24px; gap: 10px 16px; }
+      .header-right { flex-wrap: wrap; }
+      .insights { padding: 18px 24px 0; }
+      .toolbar { padding: 18px 24px; }
+      .legenda, .agenda, .audit-section { padding-left: 24px; padding-right: 24px; }
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       MOBILE (≤700px)
+       Mantém a mesma identidade do desktop (cabeçalho azul, cards
+       de métrica, grade Período × Dia com cores por cliente), mas:
+       · cabeçalho e barra de ações reorganizados em linhas
+       · grade com colunas de largura fixa + rolagem horizontal
+         e coluna "Período" fixa à esquerda (nada é cortado)
+       · modais viram "bottom sheets"; campos com 16px (sem zoom iOS)
+       ══════════════════════════════════════════════════════════ */
     @media (max-width: 700px) {
-      .header { padding: 0 18px; height: 70px; }
-      .header h1 { font-size: 20px; }
-      .insights { grid-template-columns: repeat(2, 1fr); padding: 14px 18px 0; }
-      .toolbar, .legenda, .agenda, .audit-section { padding-left: 18px; padding-right: 18px; }
-      .agenda-header, .agenda-row { grid-template-columns: 75px repeat(5,1fr); }
-      .agenda-header.com-sabado, .agenda-row.com-sabado { grid-template-columns: 75px repeat(6,1fr); }
-      .metric-value { font-size: 22px; }
+      :root { --m-pad: 16px; --col-w: 176px; --per-w: 80px; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { -webkit-tap-highlight-color: transparent; }
+
+      /* ── Cabeçalho ── */
+      .header {
+        position: static; height: auto;
+        padding: 14px var(--m-pad) 14px;
+        flex-wrap: wrap; align-items: center; gap: 12px 8px;
+      }
+      .header-left { flex: 1 1 100%; min-width: 0; gap: 12px; }
+      .logo-img { width: 88px; height: 48px; border-radius: 9px; padding: 3px 5px; }
+      .header-titles { min-width: 0; }
+      .header h1 { font-size: 20px; letter-spacing: -0.3px; }
+      .header-sub { font-size: 10px; letter-spacing: 0.4px; }
+      /* Os botões do .header-right passam a ser itens do próprio header */
+      .header-right { display: contents !important; }
+      .sabado-badge, .feriado-badge {
+        flex: 1 1 calc(50% - 4px); justify-content: center;
+        min-height: 40px; padding: 8px 10px; border-radius: 10px;
+        font-size: 12px; white-space: nowrap;
+      }
+      .feriado-badge i { display: none; }            /* o emoji do rótulo já indica */
+      #auth-user-info { flex: 1 1 100%; order: 9; justify-content: space-between; }
+      #auth-user-name { max-width: 55vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sync-badge {
+        flex: 1 1 100%; order: 10; justify-content: flex-start;
+        background: transparent; padding: 0 2px; font-size: 11.5px; opacity: 0.9;
+      }
+
+      /* ── Cards de métrica ── */
+      .insights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px var(--m-pad) 0; }
+      .metric-card { padding: 12px; gap: 10px; border-radius: 12px; }
+      .metric-card:hover { transform: none; }
+      .metric-icon-wrap { width: 38px; height: 38px; border-radius: 10px; font-size: 16px; }
+      .metric-label { font-size: 9.5px; letter-spacing: 0.5px; line-height: 1.25; }
+      .metric-value { font-size: 20px; }
+      .metric-value[data-tipo="texto"] { font-size: 13px; line-height: 1.25; }
+      .metric-sub { font-size: 10px; }
+
+      /* ── Barra de ferramentas ── */
+      .toolbar { padding: 16px var(--m-pad) 12px; flex-direction: column; align-items: stretch; gap: 10px; }
+      .toolbar-left { display: grid; grid-template-columns: 46px 1fr 1fr 46px; gap: 8px; align-items: stretch; }
+      .toolbar-left > .btn { justify-content: center; min-height: 44px; }
+      .toolbar-left > .btn-ghost .btn-txt { display: none; }       /* Anterior / Próxima viram só ícone */
+      .toolbar-left > .btn-ghost { padding: 0; }
+      .toolbar-left > .semana-badge {
+        grid-column: 2 / 4; min-width: 0; padding: 7px 10px;
+        display: flex; flex-direction: column; justify-content: center;
+      }
+      .semana-badge .label { font-size: 9.5px; letter-spacing: 1px; }
+      .semana-badge .valor { font-size: 17px; }
+      .toolbar-left > .btn-primary { grid-column: 1 / 3; }
+      .toolbar-left > .seletor-wrap { grid-column: 3 / 5; }
+      .seletor-wrap .seletor-data-btn { width: 100%; height: 44px; justify-content: center; }
+      .toolbar-left > .semana-passada-badge { grid-column: 1 / -1; justify-content: center; padding: 8px 12px; }
+
+      .toolbar-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; width: 100%; }
+      .toolbar-actions .btn, .toolbar-actions .btn-capture {
+        justify-content: center; min-height: 46px; padding: 10px 8px; font-size: 13px;
+      }
+      #btn-novo-embarque { grid-column: 1 / -1; order: -1; }       /* ação principal em destaque */
+
+      /* Calendário: abre alinhado à direita, sem vazar da tela */
+      .cal-popover { right: 0; left: auto; width: min(284px, calc(100vw - 32px)); }
+      .cal-day { width: 34px; height: 34px; }
+
+      /* ── Legenda: uma linha rolável ── */
+      .legenda {
+        padding: 0 var(--m-pad) 14px; gap: 8px; flex-wrap: nowrap;
+        overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      }
+      .legenda::-webkit-scrollbar { display: none; }
+      .leg { flex: 0 0 auto; padding: 6px 11px; font-size: 11px; white-space: nowrap; }
+
+      /* ── Grade: colunas fixas + rolagem horizontal + coluna Período fixa ── */
+      .agenda { padding: 0 var(--m-pad) 28px; }
+      body:not(.modo-tv) .agenda::before {
+        content: '↔  Deslize para ver todos os dias';
+        display: block; padding: 0 0 8px; text-align: center;
+        font-size: 11px; font-weight: 600; letter-spacing: 0.3px; color: var(--muted);
+      }
+      .grid-wrap, .audit-grid-wrap {
+        overflow-x: auto; overflow-y: hidden;
+        -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+      }
+      .agenda-header, .agenda-row, .audit-header-row, .audit-row {
+        grid-template-columns: var(--per-w) repeat(5, var(--col-w));
+        width: max-content;
+      }
+      .agenda-header.com-sabado, .agenda-row.com-sabado,
+      .audit-header-row.com-sabado, .audit-row.com-sabado {
+        grid-template-columns: var(--per-w) repeat(6, var(--col-w));
+      }
+      .agenda-header > div:first-child, .agenda-row > .periodo,
+      .audit-header-row > div:first-child, .audit-row > .audit-periodo {
+        position: sticky; left: 0; z-index: 3;
+        box-shadow: 4px 0 8px -4px rgba(11,44,77,0.25);
+      }
+      .agenda-header > div:first-child { background: var(--primary); }
+      .audit-header-row > div:first-child { background: #6a6a7a; }
+
+      .agenda-header div { padding: 12px 6px; font-size: 12px; white-space: nowrap; }
+      .periodo { font-size: 10.5px; letter-spacing: 0.2px; padding: 10px 4px; }
+      .cell { min-height: 110px; padding: 5px; min-width: 0; }
+      .total-row .periodo { font-size: 10px; }
+      .total-row .cell { font-size: 17px; min-height: 40px; }
+
+      /* Cards de embarque / auditoria */
+      .embarque, .audit-card { margin: 4px 0; padding: 10px; }
+      .embarque:hover, .audit-card:hover { transform: none; box-shadow: none; }
+      .embarque-cliente { font-size: 11.5px; line-height: 1.3; margin-bottom: 7px; padding-bottom: 6px; overflow-wrap: anywhere; }
+      .embarque-info { gap: 4px 6px; }
+      .embarque-info .info-item { min-width: 0; }
+      .embarque-info .info-val { font-size: 12.5px; overflow-wrap: anywhere; text-align: center; }
+      .embarque-acoes, .audit-card-acoes { gap: 6px; }
+      .embarque-acoes button, .audit-card-acoes button { flex: 1; min-height: 34px; padding: 6px 4px; font-size: 11px; }
+      .audit-card-empresa { overflow-wrap: anywhere; }
+
+      /* Auditoria */
+      .audit-section { padding: 0 var(--m-pad) 12px; }
+      .audit-header-bar { padding: 11px 14px; }
+      .audit-header-bar .audit-title-bar { font-size: 12.5px; }
+      .audit-header-row div { padding: 9px 6px; font-size: 11px; white-space: nowrap; }
+      .audit-periodo { font-size: 10.5px; padding: 8px 4px; }
+      .audit-cell { min-height: 64px; padding: 4px; min-width: 0; }
+
+      /* ── Modais como "bottom sheet" ── */
+      .modal-overlay, #modal-feriados-overlay { align-items: flex-end; }
+      .modal, #modal-feriados {
+        width: 100%; max-width: none; border-radius: 20px 20px 0 0;
+        padding: 22px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+        max-height: 92vh; max-height: 92dvh; overflow-y: auto;
+      }
+      .modal-title { font-size: 18px; margin-bottom: 16px; }
+      .form-embarque { gap: 13px; }
+      .form-row { gap: 10px; }
+      .form-group input, .form-group select {
+        font-size: 16px; padding: 12px; min-height: 46px;      /* 16px evita o zoom automático do iOS */
+      }
+      .form-actions { gap: 8px; }
+      .form-actions .btn { flex: 1; justify-content: center; min-height: 46px; }
+      .feriado-form-row { flex-wrap: wrap; }
+      .feriado-form-row input[type="date"] { flex: 1 1 100%; }
+      .feriado-form-row input[type="text"] { flex: 1 1 0; min-width: 0; }
+      .feriado-form-row input { font-size: 16px; min-height: 46px; }
+      .btn-add-feriado { min-height: 46px; min-width: 52px; }
+      .feriado-modal-footer .btn { flex: 1; justify-content: center; min-height: 46px; }
+
+      /* ── Toast, menu de contexto e loader ── */
+      #toast {
+        left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        text-align: center; font-size: 13.5px; padding: 13px 16px;
+      }
+      .ctx-item { padding: 12px 14px; }
+      .loader-card { padding: 28px 24px; min-width: 0; width: calc(100% - 48px); max-width: 320px; }
+
+      /* ── Login ── */
+      #auth-overlay { padding: 16px; overflow-y: auto; }
+      .auth-card { padding: 28px 20px 24px; border-radius: 20px; margin: auto; }
+      .auth-logo-wrap { margin-bottom: 18px; }
+      .auth-logo-wrap img { width: 128px; height: 64px; }
+      .auth-title { font-size: 20px; }
+      .auth-sub { margin-bottom: 20px; }
+      .auth-field input { font-size: 16px; padding: 13px 14px; }
+
+      /* ── "Copiar Agenda": o clone usado na captura não deve rolar nem fixar colunas ── */
+      body.capturando .grid-wrap, body.capturando .audit-grid-wrap { overflow: visible; }
+      body.capturando .agenda-header > div:first-child, body.capturando .agenda-row > .periodo,
+      body.capturando .audit-header-row > div:first-child, body.capturando .audit-row > .audit-periodo {
+        position: static !important; box-shadow: none;
+      }
+      body.capturando .legenda { flex-wrap: wrap; overflow: visible; }
+      body.capturando .agenda::before { display: none !important; }
+    }
+
+    /* Telas muito estreitas (≤380px): cards de métrica mais enxutos */
+    @media (max-width: 380px) {
+      .insights { gap: 8px; }
+      .metric-icon-wrap { display: none; }
+      .metric-value { font-size: 19px; }
+      .header h1 { font-size: 18px; }
     }
 
     /* ── AUTH OVERLAY ── */
@@ -1202,20 +1401,20 @@
 <!-- TOOLBAR -->
 <div class="toolbar">
   <div class="toolbar-left">
-    <button class="btn btn-ghost" onclick="mudarSemana(-1)">
-      <i class="fa-solid fa-chevron-left"></i> Anterior
+    <button class="btn btn-ghost" onclick="mudarSemana(-1)" aria-label="Semana anterior">
+      <i class="fa-solid fa-chevron-left"></i><span class="btn-txt"> Anterior</span>
     </button>
     <div class="semana-badge">
       <div class="label">Semana em exibição</div>
       <div class="valor" id="semana-label">—</div>
     </div>
-    <button class="btn btn-ghost" onclick="mudarSemana(1)">
-      Próxima <i class="fa-solid fa-chevron-right"></i>
+    <button class="btn btn-ghost" onclick="mudarSemana(1)" aria-label="Próxima semana">
+      <span class="btn-txt">Próxima </span><i class="fa-solid fa-chevron-right"></i>
     </button>
     <button class="btn btn-primary" onclick="voltarSemanaAtual()">
       <i class="fa-solid fa-house"></i> Semana Atual
     </button>
-    <div style="position:relative;">
+    <div class="seletor-wrap">
       <button class="seletor-data-btn" id="seletor-data-btn" title="Ir para semana específica" type="button">
         <i class="fa-solid fa-calendar-days"></i>
         <span id="seletor-data-label">Selecionar data</span>
@@ -1247,7 +1446,7 @@
       <i class="fa-solid fa-lock"></i> Semana encerrada – somente leitura
     </span>
   </div>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+  <div class="toolbar-actions">
     <button class="btn btn-audit" id="btn-nova-auditoria" onclick="abrirModalAuditoria()">
       <i class="fa-solid fa-clipboard-check"></i> Nova Auditoria
     </button>
@@ -2599,11 +2798,19 @@ async function capturarAgenda() {
   const temAuditoria = auditSection && auditSection.style.display !== 'none';
 
   try {
+    /* Em telas estreitas a grade rola na horizontal: captura a largura total, não só a parte visível */
+    const gridScroll  = agenda.querySelector('.grid-wrap');
+    const auditScroll = auditSection ? auditSection.querySelector('.audit-grid-wrap') : null;
+    const larguraCaptura = Math.max(
+      agenda.offsetWidth,
+      gridScroll  ? gridScroll.scrollWidth  + 32 : 0,
+      auditScroll ? auditScroll.scrollWidth + 32 : 0
+    );
     const wrapper = document.createElement('div');
     wrapper.style.cssText = `
       position: fixed; left: -9999px; top: 0;
       background: #e8edf4; padding: 20px 24px 24px;
-      width: ${agenda.offsetWidth + 48}px;
+      width: ${larguraCaptura + 48}px;
       font-family: 'DM Sans', sans-serif;
     `;
 
