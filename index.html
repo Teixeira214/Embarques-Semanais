@@ -1006,6 +1006,12 @@
       body:not(.capturando) .embarque-info .info-val { font-size: 13.5px; }
     }
 
+    @keyframes diaFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+      body:not(.capturando) .agenda-row > :not(:first-child),
+      body:not(.capturando) .audit-row > :not(:first-child) { animation: diaFade 0.25s ease; }
+    }
+
     /* Telas muito estreitas (≤380px): cards de métrica mais enxutos */
     @media (max-width: 380px) {
       .insights { gap: 8px; }
@@ -3000,9 +3006,28 @@ async function capturarAgenda() {
 
   document.getElementById('dia-tabs')?.addEventListener('click', ev => {
     const b = ev.target.closest('.dia-tab');
-    if (!b) return;
+    if (!b || Number(b.dataset.i) === ativo) return;
+    /* Trava a altura da página durante a troca: um dia com menos cards encurtaria
+       a página e o navegador jogaria a rolagem para o topo de uma vez. */
+    document.body.style.minHeight = document.documentElement.scrollHeight + 'px';
     ativo = Number(b.dataset.i);
     montarAbasDias();
+
+    /* Se o usuário estava mais abaixo, desliza suavemente até o início do dia,
+       logo abaixo das abas fixas. */
+    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nav     = document.getElementById('dia-nav');
+    const alvoEl  = [document.querySelector('.audit-section'), document.querySelector('.agenda')]
+                      .find(el => el && el.offsetParent !== null);
+    let manter = 0;
+    if (alvoEl && nav) {
+      const topo = alvoEl.getBoundingClientRect().top + window.scrollY - nav.offsetHeight;
+      if (window.scrollY > topo + 2) {
+        window.scrollTo({ top: topo, behavior: reduzir ? 'auto' : 'smooth' });
+        manter = 650;
+      }
+    }
+    setTimeout(() => { document.body.style.minHeight = ''; }, manter);
   });
 
   const agendar = () => {
