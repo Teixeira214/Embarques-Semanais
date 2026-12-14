@@ -830,11 +830,6 @@
 
       /* ── Grade: colunas fixas + rolagem horizontal + coluna Período fixa ── */
       .agenda { padding: 0 var(--m-pad) 28px; }
-      body:not(.modo-tv) .agenda::before {
-        content: '↔  Deslize para ver todos os dias';
-        display: block; padding: 0 0 8px; text-align: center;
-        font-size: 11px; font-weight: 600; letter-spacing: 0.3px; color: var(--muted);
-      }
       .grid-wrap, .audit-grid-wrap {
         overflow-x: auto; overflow-y: hidden;
         -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
@@ -927,6 +922,88 @@
       }
       body.capturando .legenda { flex-wrap: wrap; overflow: visible; }
       body.capturando .agenda::before { display: none !important; }
+    }
+
+    /* ══ MOBILE · ABAS POR DIA ══
+       Na tela normal só o dia selecionado aparece (um período abaixo do outro).
+       Durante "Copiar Agenda" (body.capturando) volta a grade completa da semana. */
+    .dia-nav { display: none; }
+    @media (max-width: 700px) {
+      body:not(.modo-tv):not(.capturando) .dia-nav {
+        display: block; position: sticky; top: 0; z-index: 60;
+        background: var(--bg); padding: 8px var(--m-pad) 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .dia-nav-cap { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+      .dia-tabs { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 6px; }
+      .dia-tab {
+        position: relative; min-width: 0; cursor: pointer; font-family: inherit;
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        padding: 8px 2px 9px; border-radius: 12px;
+        background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      }
+      .dia-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dt-d { font-size: 11px; font-weight: 700; color: var(--muted); }
+      .dt-n { font-size: 18px; font-weight: 800; line-height: 1.15; }
+      .dt-t { font-size: 11px; font-weight: 700; color: var(--primary); }
+      .dia-tab[aria-selected="true"] { background: var(--primary); border-color: var(--primary); }
+      .dia-tab[aria-selected="true"] span { color: #fff; }
+      .dia-tab.hoje::after {
+        content: ''; position: absolute; top: 6px; right: 6px;
+        width: 6px; height: 6px; border-radius: 50%; background: #f59e0b;
+      }
+      .dia-tab.feriado { background: #e5e7eb; }
+      .dia-tab.feriado .dt-t { font-size: 9.5px; color: #6b7280; }
+      .dia-tab.feriado[aria-selected="true"] { background: #6b7280; border-color: #6b7280; }
+      .dia-tab.feriado[aria-selected="true"] .dt-t { color: #fff; }
+
+      /* Só a coluna do dia ativo */
+      body:not(.capturando)[data-dia-ativo="1"] .agenda-row > :not(:first-child):not(:nth-child(2)),
+      body:not(.capturando)[data-dia-ativo="1"] .audit-row > :not(:first-child):not(:nth-child(2)),
+      body:not(.capturando)[data-dia-ativo="2"] .agenda-row > :not(:first-child):not(:nth-child(3)),
+      body:not(.capturando)[data-dia-ativo="2"] .audit-row > :not(:first-child):not(:nth-child(3)),
+      body:not(.capturando)[data-dia-ativo="3"] .agenda-row > :not(:first-child):not(:nth-child(4)),
+      body:not(.capturando)[data-dia-ativo="3"] .audit-row > :not(:first-child):not(:nth-child(4)),
+      body:not(.capturando)[data-dia-ativo="4"] .agenda-row > :not(:first-child):not(:nth-child(5)),
+      body:not(.capturando)[data-dia-ativo="4"] .audit-row > :not(:first-child):not(:nth-child(5)),
+      body:not(.capturando)[data-dia-ativo="5"] .agenda-row > :not(:first-child):not(:nth-child(6)),
+      body:not(.capturando)[data-dia-ativo="5"] .audit-row > :not(:first-child):not(:nth-child(6)),
+      body:not(.capturando)[data-dia-ativo="6"] .agenda-row > :not(:first-child):not(:nth-child(7)),
+      body:not(.capturando)[data-dia-ativo="6"] .audit-row > :not(:first-child):not(:nth-child(7)) { display: none; }
+
+      body:not(.capturando) .agenda-header,
+      body:not(.capturando) #row-total,
+      body:not(.capturando) .audit-header-row { display: none; }
+      body:not(.capturando) .grid-wrap,
+      body:not(.capturando) .audit-grid-wrap {
+        overflow: visible; background: transparent; border: 0; box-shadow: none; border-radius: 0;
+      }
+      body:not(.capturando) .agenda-row,
+      body:not(.capturando) .audit-row { display: block; width: auto; }
+      body:not(.capturando) .agenda-row > div,
+      body:not(.capturando) .audit-row > div { border: 0; }
+      body:not(.capturando) .agenda-row > .periodo,
+      body:not(.capturando) .audit-row > .audit-periodo {
+        position: static; box-shadow: none; background: transparent;
+        justify-content: flex-start; text-align: left;
+        padding: 14px 2px 4px; font-size: 12.5px; letter-spacing: 0.3px;
+      }
+      body:not(.capturando) .agenda-row > .cell,
+      body:not(.capturando) .audit-row > .audit-cell { background: transparent; min-height: 0; padding: 0; }
+      body:not(.capturando) .agenda-row > .cell:empty:not(.feriado-bloqueado)::before,
+      body:not(.capturando) .audit-row > .audit-cell:empty:not(.feriado-bloqueado)::before {
+        content: 'Nenhum embarque neste período';
+        display: block; padding: 16px; text-align: center; font-size: 12.5px; color: var(--muted);
+        background: var(--surface); border: 1px dashed var(--border); border-radius: 10px;
+      }
+      body:not(.capturando) .audit-row > .audit-cell:empty:not(.feriado-bloqueado)::before { content: 'Nenhuma auditoria neste período'; }
+      body:not(.capturando) .cell.feriado-bloqueado,
+      body:not(.capturando) .audit-cell.feriado-bloqueado { min-height: 72px; border-radius: 10px; }
+      body:not(.capturando) .audit-header-bar { border-radius: 12px; }
+      body:not(.capturando) .embarque,
+      body:not(.capturando) .audit-card { padding: 12px; margin: 6px 0; }
+      body:not(.capturando) .embarque-cliente { font-size: 12.5px; }
+      body:not(.capturando) .embarque-info .info-val { font-size: 13.5px; }
     }
 
     /* Telas muito estreitas (≤380px): cards de métrica mais enxutos */
@@ -1468,6 +1545,12 @@
   <div class="leg retirada"><div class="leg-dot"></div>RETIRADA COOPERADO</div>
   <div class="leg retirada-prod"><div class="leg-dot"></div>RETIRADA PRODUTOR</div>
   <div class="leg auditoria" id="leg-auditoria" style="display:none;"><div class="leg-dot"></div>AUDITORIA</div>
+</div>
+
+<!-- ABAS DE DIA (somente mobile) -->
+<div class="dia-nav" id="dia-nav">
+  <div class="dia-nav-cap">Total de sacas por dia</div>
+  <div class="dia-tabs" id="dia-tabs" role="tablist" aria-label="Dias da semana"></div>
 </div>
 
 <!-- SEÇÃO DE AUDITORIA (oculta por padrão) -->
@@ -2879,6 +2962,62 @@ async function capturarAgenda() {
     hideLoader();
   }
 }
+
+/* ══ ABAS DE DIA (mobile) ══
+   Lê os dias (#agenda-header) e os totais (#row-total) já calculados pela
+   aplicação e monta a faixa de abas. Um MutationObserver refaz a faixa quando
+   a semana, os totais, o sábado ou os feriados mudam. */
+(function () {
+  let ativo = 0, semanaRef = null, agendado = false;
+
+  function montarAbasDias() {
+    const box = document.getElementById('dia-tabs');
+    if (!box) return;
+    const heads  = [...document.querySelectorAll('#agenda-header > div')].slice(1);
+    const totais = [...document.querySelectorAll('#row-total .total-cell')];
+    if (!heads.length) return;
+
+    const hoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    if (semanaRef !== semanaAtual) {            /* semana nova: abre em hoje (ou na segunda) */
+      semanaRef = semanaAtual;
+      const i = heads.findIndex(h => h.textContent.trim().endsWith(hoje));
+      ativo = i >= 0 ? i : 0;
+    }
+    if (ativo > heads.length - 1) ativo = heads.length - 1;
+
+    box.style.setProperty('--n', heads.length);
+    box.innerHTML = heads.map((h, i) => {
+      const [ab, dt = ''] = h.textContent.trim().split(' · ');
+      const fer = h.classList.contains('feriado-header');
+      const tot = totais[i] ? totais[i].textContent : '—';
+      return `<button type="button" role="tab" data-i="${i}" aria-selected="${i === ativo}"
+                class="dia-tab${dt === hoje ? ' hoje' : ''}${fer ? ' feriado' : ''}">
+                <span class="dt-d">${ab}</span><span class="dt-n">${dt.slice(0, 2)}</span>
+                <span class="dt-t">${fer ? 'Feriado' : tot}</span></button>`;
+    }).join('');
+    document.body.dataset.diaAtivo = ativo + 1;
+  }
+
+  document.getElementById('dia-tabs')?.addEventListener('click', ev => {
+    const b = ev.target.closest('.dia-tab');
+    if (!b) return;
+    ativo = Number(b.dataset.i);
+    montarAbasDias();
+  });
+
+  const agendar = () => {
+    if (agendado) return;
+    agendado = true;
+    requestAnimationFrame(() => { agendado = false; montarAbasDias(); });
+  };
+  const obs = new MutationObserver(agendar);
+  ['agenda-header', 'row-total'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) obs.observe(el, { childList: true, subtree: true, characterData: true,
+                              attributes: true, attributeFilter: ['class'] });
+  });
+  montarAbasDias();
+})();
 
 /* ══ DOM READY ══ */
 document.addEventListener('DOMContentLoaded', () => {
