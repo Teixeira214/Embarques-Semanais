@@ -388,8 +388,8 @@
 
     /* Grid 5 dias (padrão) ou 6 dias (com sábado) */
     .grid-wrap { background: var(--surface); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow); }
-    .agenda-header, .agenda-row { display: grid; grid-template-columns: 130px repeat(5,1fr); }
-    .agenda-header.com-sabado, .agenda-row.com-sabado { grid-template-columns: 130px repeat(6,1fr); }
+    .agenda-header, .agenda-row { display: grid; grid-template-columns: 130px repeat(5, minmax(0, 1fr)); }
+    .agenda-header.com-sabado, .agenda-row.com-sabado { grid-template-columns: 130px repeat(6, minmax(0, 1fr)); }
 
     .agenda-header { background: var(--primary); color: #fff; }
     .agenda-header div {
@@ -439,9 +439,9 @@
       overflow: hidden; box-shadow: var(--shadow);
     }
     .audit-header-row, .audit-row {
-      display: grid; grid-template-columns: 130px repeat(5,1fr);
+      display: grid; grid-template-columns: 130px repeat(5, minmax(0, 1fr));
     }
-    .audit-header-row.com-sabado, .audit-row.com-sabado { grid-template-columns: 130px repeat(6,1fr); }
+    .audit-header-row.com-sabado, .audit-row.com-sabado { grid-template-columns: 130px repeat(6, minmax(0, 1fr)); }
     .audit-header-row { background: #6a6a7a; color: #fff; }
     .audit-header-row div {
       padding: 10px 8px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.3px;
@@ -482,6 +482,10 @@
       border-bottom: 1px solid rgba(255,255,255,0.3);
     }
     .embarque-info { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-bottom: 6px; }
+    /* Colunas dos dias sempre iguais: o conteúdo dos cards nunca alarga a coluna */
+    .cell, .audit-cell { min-width: 0; }
+    .embarque-info .info-item { min-width: 0; }
+    .embarque-info .info-val { overflow-wrap: anywhere; }
     .embarque-info .info-item {
       display: flex; flex-direction: column; align-items: center;
       background: rgba(255,255,255,0.15); border-radius: 6px; padding: 4px 6px;
