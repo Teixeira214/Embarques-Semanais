@@ -730,6 +730,150 @@
       pointer-events: none;
     }
 
+    /* ── Natal (25/12): moldura de bengala doce em volta da coluna bloqueada ── */
+    .feriado-natal {
+      --nat-w: 5px;
+      --doce-v: repeating-linear-gradient(180deg, #c62828 0 9px, #ffffff 9px 18px);
+      --doce-h: repeating-linear-gradient(90deg,  #c62828 0 9px, #ffffff 9px 18px);
+      position: relative;
+    }
+    .feriado-natal::before {
+      content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        var(--doce-v) left  / var(--nat-w) 100% no-repeat,
+        var(--doce-v) right / var(--nat-w) 100% no-repeat;
+    }
+    .agenda-header > .feriado-natal::before,
+    #audit-header-row > .feriado-natal::before {          /* topo da coluna */
+      background:
+        var(--doce-v) left  / var(--nat-w) 100% no-repeat,
+        var(--doce-v) right / var(--nat-w) 100% no-repeat,
+        var(--doce-h) top   / 100% var(--nat-w) no-repeat;
+    }
+    #row-vespertino > .feriado-natal::before,
+    #audit-row-vespertino > .feriado-natal::before {      /* base da coluna */
+      background:
+        var(--doce-v) left   / var(--nat-w) 100% no-repeat,
+        var(--doce-v) right  / var(--nat-w) 100% no-repeat,
+        var(--doce-h) bottom / 100% var(--nat-w) no-repeat;
+    }
+    .agenda-header > .feriado-natal::after,
+    #audit-header-row > .feriado-natal::after {
+      content: '🎄'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 14px;
+    }
+    .cell.feriado-natal::after, .audit-cell.feriado-natal::after { content: '🎄 Feriado'; }
+
+    /* ══ NATAL 25/12 · moldura animada, neve, enfeites e trenó ══
+       Desktop: uma moldura única (div.natal-frame, criada pelo JS) cobre a coluna toda.
+       Celular / "Copiar Agenda": continua a moldura simples por célula (regras acima). */
+    @property --p { syntax: '<length>'; inherits: false; initial-value: 0px; }
+    @keyframes marcha { to { --p: 96px; } }
+    @keyframes pisca  { from { filter: brightness(0.9) saturate(1); } to { filter: brightness(1.3) saturate(1.3); } }
+    @keyframes neve   { from { top: -14px; transform: translateX(0) rotate(0); }
+                        50%  { transform: translateX(9px) rotate(180deg); }
+                        to   { top: 100%; transform: translateX(-5px) rotate(360deg); } }
+    @keyframes balanco { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+    @keyframes trenoVoa { 0% { transform: translateX(-110%); } 28.571% { transform: translateX(100vw); } 100% { transform: translateX(100vw); } }
+    @keyframes trenoArco { 0%      { transform: translateY(34px) rotate(-5deg); }
+                           14%     { transform: translateY(-22px) rotate(0deg); }
+                           28.571% { transform: translateY(40px) rotate(6deg); }
+                           100%    { transform: translateY(40px) rotate(6deg); } }
+    @keyframes galope { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-6px) rotate(3deg); } }
+    @keyframes trenoBalanca { from { transform: translateY(-6px) rotate(-3deg); } to { transform: translateY(8px) rotate(3deg); } }
+    @keyframes brilha { from { opacity: 0.25; transform: scale(0.8); } to { opacity: 1; transform: scale(1.2); } }
+
+    .agenda .grid-wrap, .audit-section .audit-grid-wrap { position: relative; }
+    .natal-frame { position: absolute; z-index: 5; pointer-events: none; border-radius: 10px; --nat-w: 6px; }
+    .natal-frame::before {                                   /* bengala doce */
+      content: ''; position: absolute; inset: 0; border-radius: 10px;
+      background:
+        repeating-linear-gradient(180deg, #c62828 0 9px, #fff 9px 18px) left  / var(--nat-w) 100% no-repeat,
+        repeating-linear-gradient(180deg, #c62828 0 9px, #fff 9px 18px) right / var(--nat-w) 100% no-repeat,
+        repeating-linear-gradient(90deg,  #c62828 0 9px, #fff 9px 18px) top   / 100% var(--nat-w) no-repeat,
+        repeating-linear-gradient(90deg,  #c62828 0 9px, #fff 9px 18px) bottom / 100% var(--nat-w) no-repeat;
+    }
+    .natal-frame::after {                                    /* pisca-pisca correndo pela borda */
+      content: ''; position: absolute; inset: 0; border-radius: 10px;
+      background:
+        radial-gradient(circle at 50% 12px, #ff4d4f 0 3.5px, #ff4d4f66 3.5px 6.5px, #0000 6.5px) left -4px top calc(var(--p) * -1) / 14px 96px repeat-y,
+        radial-gradient(circle at 50% 36px, #ffd60a 0 3.5px, #ffd60a66 3.5px 6.5px, #0000 6.5px) left -4px top calc(var(--p) * -1) / 14px 96px repeat-y,
+        radial-gradient(circle at 50% 60px, #34d058 0 3.5px, #34d05866 3.5px 6.5px, #0000 6.5px) left -4px top calc(var(--p) * -1) / 14px 96px repeat-y,
+        radial-gradient(circle at 50% 84px, #4dabf7 0 3.5px, #4dabf766 3.5px 6.5px, #0000 6.5px) left -4px top calc(var(--p) * -1) / 14px 96px repeat-y,
+        radial-gradient(circle at 50% 12px, #ff4d4f 0 3.5px, #ff4d4f66 3.5px 6.5px, #0000 6.5px) right -4px top var(--p) / 14px 96px repeat-y,
+        radial-gradient(circle at 50% 36px, #ffd60a 0 3.5px, #ffd60a66 3.5px 6.5px, #0000 6.5px) right -4px top var(--p) / 14px 96px repeat-y,
+        radial-gradient(circle at 50% 60px, #34d058 0 3.5px, #34d05866 3.5px 6.5px, #0000 6.5px) right -4px top var(--p) / 14px 96px repeat-y,
+        radial-gradient(circle at 50% 84px, #4dabf7 0 3.5px, #4dabf766 3.5px 6.5px, #0000 6.5px) right -4px top var(--p) / 14px 96px repeat-y,
+        radial-gradient(circle at 12px 50%, #ff4d4f 0 3.5px, #ff4d4f66 3.5px 6.5px, #0000 6.5px) left var(--p) top -4px / 96px 14px repeat-x,
+        radial-gradient(circle at 36px 50%, #ffd60a 0 3.5px, #ffd60a66 3.5px 6.5px, #0000 6.5px) left var(--p) top -4px / 96px 14px repeat-x,
+        radial-gradient(circle at 60px 50%, #34d058 0 3.5px, #34d05866 3.5px 6.5px, #0000 6.5px) left var(--p) top -4px / 96px 14px repeat-x,
+        radial-gradient(circle at 84px 50%, #4dabf7 0 3.5px, #4dabf766 3.5px 6.5px, #0000 6.5px) left var(--p) top -4px / 96px 14px repeat-x,
+        radial-gradient(circle at 12px 50%, #ff4d4f 0 3.5px, #ff4d4f66 3.5px 6.5px, #0000 6.5px) left calc(var(--p) * -1) bottom -4px / 96px 14px repeat-x,
+        radial-gradient(circle at 36px 50%, #ffd60a 0 3.5px, #ffd60a66 3.5px 6.5px, #0000 6.5px) left calc(var(--p) * -1) bottom -4px / 96px 14px repeat-x,
+        radial-gradient(circle at 60px 50%, #34d058 0 3.5px, #34d05866 3.5px 6.5px, #0000 6.5px) left calc(var(--p) * -1) bottom -4px / 96px 14px repeat-x,
+        radial-gradient(circle at 84px 50%, #4dabf7 0 3.5px, #4dabf766 3.5px 6.5px, #0000 6.5px) left calc(var(--p) * -1) bottom -4px / 96px 14px repeat-x;
+      animation: marcha 4s linear infinite, pisca 1.8s ease-in-out infinite alternate;
+    }
+    .nf-neve { position: absolute; inset: 6px; overflow: hidden; border-radius: 6px; }
+    .nf-neve i { position: absolute; top: -14px; color: #7fb6ee; text-shadow: 0 0 4px #bcdcff; font-style: normal; animation: neve linear infinite; }
+    .nf-o { position: absolute; font-size: 17px; line-height: 1; transform-origin: 50% 0; animation: balanco 2.6s ease-in-out infinite alternate; }
+    .nf-e { top: 10px; left: 14px; }
+    .nf-d { top: 10px; right: 14px; animation-delay: -1.3s; }
+    .nf-b { bottom: 12px; left: 50%; margin-left: -9px; animation-delay: -0.7s; }
+
+    /* Trenó: cruza a tela da esquerda p/ direita em 12s e volta depois de 30s (ciclo de 42s) */
+    .treno-natal {
+      position: fixed; top: 96px; left: 0; z-index: 9999; pointer-events: none;
+      font-size: 40px; line-height: 1; white-space: nowrap;
+      transform: translateX(-110%); animation: trenoVoa 42s linear 1.5s infinite; will-change: transform;
+    }
+    .tn-arco { animation: trenoArco 42s ease-in-out 1.5s infinite; }
+    .tn-voo {
+      display: flex; align-items: center;
+      animation: trenoBalanca 1.1s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 10px rgba(255,214,10,0.55)) drop-shadow(0 5px 6px rgba(0,0,0,0.25));
+    }
+    .tn-rastro {                                            /* cauda de cometa dourada, com brilhos */
+      position: relative; display: flex; align-items: center; gap: 10px;
+      padding-left: 150px; margin-right: 6px; font-size: 0.42em;
+    }
+    .tn-rastro::before {
+      content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; border-radius: 4px;
+      transform: translateY(-50%); filter: blur(1px);
+      background: linear-gradient(90deg, rgba(255,214,10,0), rgba(255,214,10,0.8));
+    }
+    .tn-rastro i { position: relative; font-style: normal; animation: brilha 0.6s ease-in-out infinite alternate; }
+    .tn-rastro i:nth-child(2) { animation-delay: -0.2s; }
+    .tn-rastro i:nth-child(3) { animation-delay: -0.4s; }
+    .tn-cena { display: flex; align-items: center; transform: scaleX(-1); }   /* emojis olham p/ a esquerda: espelha p/ voar p/ a direita */
+    .tn-rena { display: flex; gap: 2px; }
+    .tn-rena i { display: block; font-style: normal; animation: galope 0.45s ease-in-out infinite alternate; }
+    .tn-rena i:nth-child(2) { animation-delay: -0.15s; }
+    .tn-rena i:nth-child(3) { animation-delay: -0.3s; }
+    .tn-linha { width: 12px; height: 2px; margin: 0 -2px; background: #d4a017; box-shadow: 0 0 4px #ffd60a; }
+    .tn-treno { position: relative; display: block; }
+    .tn-treno b  { position: absolute; left: 26%; top: -30%; font-size: 0.6em; font-weight: 400; }
+    .tn-treno em { position: absolute; right: -6%; top: -12%; font-size: 0.45em; font-style: normal; }
+
+    .presente-natal { position: fixed; z-index: 9998; pointer-events: none; font-style: normal; font-size: 26px; line-height: 1; will-change: transform; }
+    body.capturando .presente-natal, body.modo-tv .presente-natal { display: none; }
+    @media (max-width: 700px) { .presente-natal { font-size: 22px; } }
+    @media (min-width: 701px) {                              /* desktop: a moldura única substitui a por célula */
+      body:not(.capturando) .feriado-natal::before { display: none; }
+      body:not(.capturando) .agenda-header > .feriado-natal::after,
+      body:not(.capturando) #audit-header-row > .feriado-natal::after { display: none; }
+    }
+    @media (max-width: 700px) {
+      .natal-frame { display: none; }
+      .treno-natal { font-size: 28px; top: 76px; }
+      .tn-rastro { padding-left: 80px; }
+    }
+    body.capturando .natal-frame, body.capturando .treno-natal,
+    body.modo-tv .natal-frame, body.modo-tv .treno-natal { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .natal-frame::after, .nf-o, .nf-neve i { animation: none; }
+      .treno-natal { display: none; }
+    }
+
     /* ── RESPONSIVO ── */
     @media (max-width: 1400px) { .insights { grid-template-columns: repeat(3, minmax(0, 230px)); } }
     /* ── Blocos de apoio (equivalem ao que antes era inline; desktop idêntico) ── */
@@ -1014,6 +1158,19 @@
     @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
       body:not(.capturando) .agenda-row > :not(:first-child),
       body:not(.capturando) .audit-row > :not(:first-child) { animation: diaFade 0.25s ease; }
+    }
+
+    @media (max-width: 700px) {
+      body:not(.capturando) .cell.feriado-natal::before,
+      body:not(.capturando) .audit-cell.feriado-natal::before {
+        border-radius: 10px;
+        background:
+          var(--doce-v) left   / var(--nat-w) 100% no-repeat,
+          var(--doce-v) right  / var(--nat-w) 100% no-repeat,
+          var(--doce-h) top    / 100% var(--nat-w) no-repeat,
+          var(--doce-h) bottom / 100% var(--nat-w) no-repeat;
+      }
+      .dia-tab.natal { border: 2px dashed #c62828; }
     }
 
     /* Telas muito estreitas (≤380px): cards de métrica mais enxutos */
@@ -1972,6 +2129,8 @@ function renderizarListaFeriados() {
 }
 
 function aplicarFeriadosNaAgenda() {
+  /* 25/12 recebe a moldura de Natal (a data vem do cadastro do feriado) */
+  const ehNatal = dia => /^(\d{4}-12-25|25\/12(\/\d{2,4})?)$/.test(String((feriadosSemana[dia] || {}).data || '').trim());
   const diasTodos = ['seg','ter','qua','qui','sex','sab'];
   const periodosRows = ['row-matutino','row-vespertino'];
   const auditRows    = ['audit-row-matutino','audit-row-vespertino'];
@@ -1982,8 +2141,8 @@ function aplicarFeriadosNaAgenda() {
     const headEl    = document.getElementById(`dia-${dia}`);
     const audHeadEl = document.getElementById(`aud-dia-${dia}`);
     const ehFeriado = !!feriadosSemana[dia];
-    if (headEl)    headEl.classList.toggle('feriado-header', ehFeriado);
-    if (audHeadEl) audHeadEl.classList.toggle('feriado-header', ehFeriado);
+    if (headEl)    { headEl.classList.toggle('feriado-header', ehFeriado);    headEl.classList.toggle('feriado-natal', ehNatal(dia)); }
+    if (audHeadEl) { audHeadEl.classList.toggle('feriado-header', ehFeriado); audHeadEl.classList.toggle('feriado-natal', ehNatal(dia)); }
   });
 
   // Células da agenda
@@ -1997,6 +2156,7 @@ function aplicarFeriadosNaAgenda() {
       if (!cell) return;
       const ehFeriado = !!feriadosSemana[dia];
       cell.classList.toggle('feriado-bloqueado', ehFeriado);
+      cell.classList.toggle('feriado-natal', ehNatal(dia));
     });
   });
 
@@ -2007,6 +2167,7 @@ function aplicarFeriadosNaAgenda() {
       const cell = totalRow.querySelector(`.total-cell[data-dia="${dia}"]`);
       if (!cell) return;
       cell.classList.toggle('feriado-bloqueado', !!feriadosSemana[dia]);
+      cell.classList.toggle('feriado-natal', ehNatal(dia));
     });
   }
 
@@ -2021,6 +2182,7 @@ function aplicarFeriadosNaAgenda() {
       if (!cell) return;
       const ehFeriado = !!feriadosSemana[dia];
       cell.classList.toggle('feriado-bloqueado', ehFeriado);
+      cell.classList.toggle('feriado-natal', ehNatal(dia));
     });
   });
 
@@ -2999,11 +3161,12 @@ async function capturarAgenda() {
     box.innerHTML = heads.map((h, i) => {
       const [ab, dt = ''] = h.textContent.trim().split(' · ');
       const fer = h.classList.contains('feriado-header');
+      const nat = h.classList.contains('feriado-natal');
       const tot = totais[i] ? totais[i].textContent : '—';
       return `<button type="button" role="tab" data-i="${i}" aria-selected="${i === ativo}"
-                class="dia-tab${dt === hoje ? ' hoje' : ''}${fer ? ' feriado' : ''}">
+                class="dia-tab${dt === hoje ? ' hoje' : ''}${fer ? ' feriado' : ''}${nat ? ' natal' : ''}">
                 <span class="dt-d">${ab}</span><span class="dt-n">${dt.slice(0, 2)}</span>
-                <span class="dt-t">${fer ? 'Feriado' : tot}</span></button>`;
+                <span class="dt-t">${fer ? (nat ? '🎄 Natal' : 'Feriado') : tot}</span></button>`;
     }).join('');
     document.body.dataset.diaAtivo = ativo + 1;
   }
@@ -3046,6 +3209,125 @@ async function capturarAgenda() {
                               attributes: true, attributeFilter: ['class'] });
   });
   montarAbasDias();
+})();
+
+/* ══ NATAL 25/12: moldura animada + trenó ══
+   Quando a semana exibida tem um feriado em 25/12 (classe .feriado-natal, marcada
+   por aplicarFeriadosNaAgenda), desenha uma moldura única sobre a coluna inteira
+   e faz um trenó cruzar a tela de tempos em tempos. */
+(function () {
+  const GRADES = [
+    { wrap: '.agenda .grid-wrap',              topo: '#agenda-header > .feriado-natal',    base: '#row-vespertino > .feriado-natal' },
+    { wrap: '.audit-section .audit-grid-wrap', topo: '#audit-header-row > .feriado-natal', base: '#audit-row-vespertino > .feriado-natal' }
+  ];
+  const flocos = () => Array.from({ length: 9 }, (_, i) =>
+    `<i style="left:${8 + i * 10 + (i % 3) * 2}%;font-size:${9 + (i * 5) % 7}px;animation-duration:${6 + (i * 7) % 5}s;animation-delay:-${(i * 13) % 9}s">❄\uFE0E</i>`).join('');
+
+  function ajustar() {
+    let algum = false;
+    GRADES.forEach(g => {
+      const wrap = document.querySelector(g.wrap);
+      if (!wrap) return;
+      const t = wrap.querySelector(g.topo), b = wrap.querySelector(g.base);
+      let f = wrap.querySelector(':scope > .natal-frame');
+      if (!t || !b || wrap.offsetParent === null) { if (f) f.remove(); return; }
+      algum = true;
+      if (!f) {
+        f = document.createElement('div');
+        f.className = 'natal-frame';
+        f.setAttribute('aria-hidden', 'true');
+        f.innerHTML = `<div class="nf-neve">${flocos()}</div><b class="nf-o nf-e">🎄</b><b class="nf-o nf-d">🎁</b><b class="nf-o nf-b">🔔</b>`;
+        wrap.appendChild(f);
+      }
+      const w = wrap.getBoundingClientRect(), r1 = t.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+      f.style.left   = (r1.left - w.left - wrap.clientLeft + wrap.scrollLeft) + 'px';
+      f.style.top    = (r1.top  - w.top  - wrap.clientTop  + wrap.scrollTop)  + 'px';
+      f.style.width  = r1.width + 'px';
+      f.style.height = (r2.bottom - r1.top) + 'px';
+    });
+
+    let tr = document.querySelector('.treno-natal');
+    if (algum && !tr) {
+      tr = document.createElement('div');
+      tr.className = 'treno-natal';
+      tr.setAttribute('aria-hidden', 'true');
+      tr.innerHTML = '<div class="tn-arco"><div class="tn-voo">'
+        + '<span class="tn-rastro"><i>✨</i><i>⭐</i><i>✨</i></span>'
+        + '<span class="tn-cena"><span class="tn-rena"><i>🦌</i><i>🦌</i><i>🦌</i></span><span class="tn-linha"></span>'
+        + '<span class="tn-treno">🛷<b>🎅</b><em>🎁</em></span></span>'
+        + '</div></div>';
+      document.body.appendChild(tr);
+    } else if (!algum && tr) {
+      tr.remove();
+    }
+  }
+
+  let agendado = false;
+  const agendar = () => {
+    if (agendado) return;
+    agendado = true;
+    requestAnimationFrame(() => { agendado = false; ajustar(); });
+  };
+  const mo = new MutationObserver(agendar);
+  ['agenda-header', 'row-vespertino', 'audit-header-row', 'audit-row-vespertino'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'], subtree: true });
+  });
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(agendar);
+    GRADES.forEach(g => { const w = document.querySelector(g.wrap); if (w) ro.observe(w); });
+  }
+  /* ── Papai Noel solta 2 presentes durante a travessia ──
+     Acompanha a posição real do trenó e, ao cruzar 30% e 66% da largura da tela, solta
+     um presente que cai com gravidade (mantendo a velocidade do trenó e freando),
+     quica ao pousar e some num brilho. */
+  function soltarPresente(r, vel) {
+    const x0 = r.left + r.width * 0.45 - 13, y0 = r.bottom - 10;
+    const chao = window.innerHeight - 64, dist = Math.max(120, chao - y0), g = 1400;
+    const T = Math.sqrt(2 * dist / g) * 1000, Ts = T / 1000, giro = 420 + Math.random() * 180, N = 14, total = T + 700;
+
+    const el = document.createElement('i');
+    el.className = 'presente-natal'; el.textContent = '🎁'; el.setAttribute('aria-hidden', 'true');
+    el.style.left = x0 + 'px'; el.style.top = y0 + 'px';
+    document.body.appendChild(el);
+
+    const frames = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N * Ts;
+      frames.push({ offset: (t * 1000) / total, opacity: 1,
+        transform: `translate(${vel * t * (1 - t / (2 * Ts))}px, ${0.5 * g * t * t}px) rotate(${giro * t / Ts}deg)` });
+    }
+    const fx = vel * Ts / 2, fy = dist;
+    frames.push(
+      { offset: (T + 180) / total, opacity: 1, transform: `translate(${fx + 10}px, ${fy - 18}px) rotate(${giro + 25}deg)` },
+      { offset: (T + 360) / total, opacity: 1, transform: `translate(${fx + 16}px, ${fy}px) rotate(${giro + 35}deg)` },
+      { offset: 1, opacity: 0, transform: `translate(${fx + 16}px, ${fy}px) rotate(${giro + 35}deg) scale(1.5)` });
+    el.animate(frames, { duration: total, easing: 'linear', fill: 'forwards' }).onfinish = () => el.remove();
+
+    const sp = document.createElement('i');                      /* brilho no ponto de pouso */
+    sp.className = 'presente-natal'; sp.textContent = '✨'; sp.setAttribute('aria-hidden', 'true');
+    sp.style.left = (x0 + fx) + 'px'; sp.style.top = (y0 + fy) + 'px';
+    document.body.appendChild(sp);
+    sp.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1.3)', offset: 0.4 }, { opacity: 0, transform: 'scale(1.8)' }],
+               { duration: 600, delay: T, fill: 'both' }).onfinish = () => sp.remove();
+  }
+
+  let ultimoX = null, ultimoT = 0;
+  setInterval(() => {
+    const alvo = document.querySelector('.tn-treno');
+    if (!alvo || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ultimoX = null; return; }
+    const r = alvo.getBoundingClientRect();
+    if (!r.width) { ultimoX = null; return; }
+    const agora = performance.now(), x = r.left + r.width / 2;
+    if (ultimoX !== null && x > ultimoX) {
+      const vel = (x - ultimoX) / ((agora - ultimoT) / 1000);   /* px/s */
+      [0.3, 0.66].forEach(f => { const lim = window.innerWidth * f; if (ultimoX < lim && x >= lim) soltarPresente(r, vel); });
+    }
+    ultimoX = x; ultimoT = agora;
+  }, 120);
+
+  window.addEventListener('resize', agendar);
+  ajustar();
 })();
 
 /* ══ DOM READY ══ */
